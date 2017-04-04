@@ -20,17 +20,22 @@ When an user performs a POST action in Actionable Messages, O365 will send a POS
             // Validate that the bearer token is valid.
             string bearerToken = request.Headers.Authorization.Parameter;
             ActionableMessageTokenValidator validator = new ActionableMessageTokenValidator();
-            ActionableMessageTokenClaims claims = await validator.ValidateTokenAsync(bearerToken, "https://api.contoso.com");
-            if (claims == null)
+            ActionableMessageTokenValidationResult result = await validator.ValidateTokenAsync(bearerToken, "https://api.contoso.com");
+            if (!result.ValidationSucceeded)
             {
+                if (result.Exception != null)
+                {
+                    Trace.TraceError(result.Exception.ToString());
+                }
+
                 return request.CreateErrorResponse(HttpStatusCode.Unauthorized, "Invalid bearer token");
             }
 
             // We have a valid token. We will next verify the sender and the action performer.
             // In this example, we verify that the email is sent by Contoso LOB system
             // and the action performer is john@contoso.com.
-            if (!string.Equals(claims.Sender, @"lob@contoso.com") ||
-                !string.Equals(claims.ActionPerformer, "john@contoso.com")
+            if (!string.Equals(result.Sender, @"lob@contoso.com") ||
+                !string.Equals(result.ActionPerformer, "john@contoso.com")
             {
                 return request.CreateErrorResponse(HttpStatusCode.InternalServerError, string.Empty);
             }
