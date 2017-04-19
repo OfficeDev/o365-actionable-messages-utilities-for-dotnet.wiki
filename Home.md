@@ -37,7 +37,7 @@ When an user performs a POST action in Actionable Messages, O365 will send a POS
             if (!string.Equals(result.Sender, @"lob@contoso.com") ||
                 !string.Equals(result.ActionPerformer, "john@contoso.com")
             {
-                return request.CreateErrorResponse(HttpStatusCode.InternalServerError, string.Empty);
+                return request.CreateErrorResponse(HttpStatusCode.Forbidden, string.Empty);
             }
 
             // Process the request.
